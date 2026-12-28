@@ -21,12 +21,14 @@
   <p>If the app asks to be set up, use your new setup link.</p>
 </main>
 <script>
-  // Remove the old offline copy, then go to the new address.
+  // Remove this app's old offline copy, then go to the new address.
+  // Other apps share talaquf.github.io, so leave their workers and caches alone.
   (async () => {
     try {
       if ("serviceWorker" in navigator)
-        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-      if (self.caches) for (const k of await caches.keys()) await caches.delete(k);
+        for (const r of await navigator.serviceWorker.getRegistrations())
+          if (r.scope === new URL("./", location.href).href) await r.unregister();
+      if (self.caches) await caches.delete("home-app");
     } catch (e) {}
     location.replace("https://home.mohsenovic.com/");
   })();
